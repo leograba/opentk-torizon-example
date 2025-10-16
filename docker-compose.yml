@@ -1,9 +1,49 @@
 services:
+  weston:
+    build:
+      context: .
+      dockerfile: Dockerfile.weston
+      args:
+        IMAGE_ARCH: ${IMAGE_ARCH:-amd64}
+        BASE_VERSION: ${BASE_VERSION:-4}
+        WESTON_REPOSITORY: ${WESTON_REPOSITORY:-torizon/weston}
+    image: ${LOCAL_REGISTRY:-localhost}:5002/opentk-weston:${TAG}
+    environment:
+      - XDG_RUNTIME_DIR=/tmp/1000-runtime-dir
+      - WAYLAND_DISPLAY=wayland-0
+      - ACCEPT_FSL_EULA=1
+      - WESTON_BACKEND=${WESTON_BACKEND:-headless-backend.so}
+      - WESTON_IDLE_TIME=${WESTON_IDLE_TIME:-0}
+      - WESTON_CONFIG_FILE=${WESTON_CONFIG_FILE:-/etc/xdg/weston/opentk-headless.ini}
+    devices:
+      - /dev/dri:/dev/dri
+    volumes:
+      - wayland-runtime:/tmp
+    profiles:
+      - debug
+      - release
+
   opentk-app-debug:
     build:
       context: .
       dockerfile: Dockerfile.debug
+      args:
+        IMAGE_ARCH: ${IMAGE_ARCH:-amd64}
+        APP_ROOT: ${APP_ROOT:-/home/torizon/app}
+        DEBUG_SSH_PORT: ${DEBUG_SSH_PORT:-2223}
+        SSHUSERNAME: ${SSHUSERNAME:-torizon}
     image: ${LOCAL_REGISTRY}:5002/opentk-app-debug:${TAG}
+    environment:
+      - XDG_RUNTIME_DIR=/tmp/1000-runtime-dir
+      - WAYLAND_DISPLAY=wayland-0
+      - QT_QPA_PLATFORM=wayland
+      - SDL_VIDEODRIVER=wayland
+    devices:
+      - /dev/dri:/dev/dri
+    volumes:
+      - wayland-runtime:/tmp
+    depends_on:
+      - weston
     ports:
       - ${DEBUG_SSH_PORT}:${DEBUG_SSH_PORT}
     profiles:
@@ -13,6 +53,23 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        IMAGE_ARCH: ${IMAGE_ARCH:-amd64}
+        APP_ROOT: ${APP_ROOT:-/home/torizon/app}
     image: ${DOCKER_LOGIN}/opentk-app:${TAG}
+    environment:
+      - XDG_RUNTIME_DIR=/tmp/1000-runtime-dir
+      - WAYLAND_DISPLAY=wayland-0
+      - QT_QPA_PLATFORM=wayland
+      - SDL_VIDEODRIVER=wayland
+    devices:
+      - /dev/dri:/dev/dri
+    volumes:
+      - wayland-runtime:/tmp
+    depends_on:
+      - weston
     profiles:
       - release
+
+volumes:
+  wayland-runtime:

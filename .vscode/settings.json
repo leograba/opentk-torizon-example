@@ -24,6 +24,9 @@
         "DEBUG_SSH_PORT": "2223",
         "DEBUG_PORT1": "",
         "DEBUG_PORT2": "",
-        "DEBUG_PORT3": ""
+        "DEBUG_PORT3": "",
+        "IMAGE_ARCH": "amd64",
+        "BASE_VERSION": "4",
+        "WESTON_REPOSITORY": "torizon/weston"
     }
 }

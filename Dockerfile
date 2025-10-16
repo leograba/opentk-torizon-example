@@ -55,6 +55,19 @@ ARG IMAGE_ARCH
 ARG APP_ROOT
 
 RUN apt-get -y update && apt-get install -y --no-install-recommends \
+    libegl1 \
+    libglfw3 \
+    libgles2 \
+    libgbm1 \
+    libdrm2 \
+    libwayland-client0 \
+    libwayland-egl1 \
+    libxkbcommon0 \
+    libxi6 \
+    libxinerama1 \
+    libxcursor1 \
+    libinput10 \
+    mesa-utils \
     # ADD YOUR PACKAGES HERE
 # DO NOT REMOVE THIS LABEL: this is used for VS Code automation
     # __torizon_packages_prod_start__
