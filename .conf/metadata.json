@@ -1,0 +1,8 @@
+{
+    "projectName": "OpentkApp",
+    "templateName": "dotnetConsole",
+    "containerName": "opentk-app",
+    "torizonOSMajor": "7",
+    "hasCustomFields": false,
+    "customFields": []
+}

@@ -1,0 +1,10 @@
+[
+    {
+        "source": "OpentkApp.csproj",
+        "target": "$projectName.csproj"
+    },
+    {
+        "source": "Dockerfile",
+        "target": "Dockerfile"
+    }
+]
