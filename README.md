@@ -7,6 +7,7 @@ This repository contains a multi-container Torizon application that renders an O
 | Path | Description |
 | --- | --- |
 | `OpentkApp/` | .NET 8 console project that hosts the OpenTK rendering loop. |
+| (Wayland runtime) | The stack depends on the upstream `torizon/weston` container declared in `docker-compose.yml`; no standalone Weston workspace is required. |
 | `OpentkApp.Tests/` | xUnit-based unit tests covering runtime, selector, and rendering helpers. |
 | `Dockerfile`, `Dockerfile.debug` | Multi-stage images for release and debug deployments (Wayland/EGL ready). |
 | `docker-compose.yml` | Declares the `weston` compositor sidecar and application services for debug/release profiles. |
