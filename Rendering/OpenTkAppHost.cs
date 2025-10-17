@@ -29,8 +29,10 @@ public sealed class OpenTkAppHost
             $"[OpenTK] Backend: {selection.Api} - Version {selection.Version}");
 
         var gameWindowSettings = GameWindowSettings.Default;
+        var showFps = IsFpsOverlayEnabled();
+        Console.WriteLine($"FPS counter: {(showFps ? "enabled" : "disabled")}");
 
-        using var window = new DemoWindow(gameWindowSettings, nativeSettings, selection.Api);
+        using var window = new DemoWindow(gameWindowSettings, nativeSettings, selection.Api, showFps);
 
         using var registration = cancellationToken.Register(window.Close);
 
@@ -121,6 +123,9 @@ public sealed class OpenTkAppHost
     {
         private readonly GraphicsApiKind _api;
         private CubeRenderer? _renderer;
+        private readonly bool _showFps;
+        private readonly FpsCounter _fpsCounter = new();
+        private FpsOverlay? _fpsOverlay;
         private Vector2 _angularVelocity;
         private float _rotationX;
         private float _rotationY;
@@ -133,10 +138,12 @@ public sealed class OpenTkAppHost
         public DemoWindow(
             GameWindowSettings gameWindowSettings,
             NativeWindowSettings nativeWindowSettings,
-            GraphicsApiKind api)
+            GraphicsApiKind api,
+            bool showFps)
             : base(gameWindowSettings, nativeWindowSettings)
         {
             _api = api;
+            _showFps = showFps;
         }
 
         protected override void OnLoad()
@@ -160,6 +167,11 @@ public sealed class OpenTkAppHost
             GL.CullFace(CullFaceMode.Back);
 
             _renderer = new CubeRenderer(Size);
+
+            if (_showFps)
+            {
+                _fpsOverlay = new FpsOverlay(Size);
+            }
         }
 
         protected override void OnRenderFrame(FrameEventArgs args)
@@ -179,6 +191,16 @@ public sealed class OpenTkAppHost
             GL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
 
             _renderer?.Render(model);
+
+            if (_showFps)
+            {
+                if (_fpsCounter.Update(args.Time))
+                {
+                    _fpsOverlay?.Update(_fpsCounter.LastFps);
+                }
+
+                _fpsOverlay?.Render();
+            }
             SwapBuffers();
         }
 
@@ -187,6 +209,7 @@ public sealed class OpenTkAppHost
             base.OnResize(e);
             GL.Viewport(0, 0, e.Width, e.Height);
             _renderer?.UpdateViewport(new Vector2i(e.Width, e.Height));
+            _fpsOverlay?.UpdateViewport(new Vector2i(e.Width, e.Height));
         }
 
         protected override void OnMouseDown(MouseButtonEventArgs e)
@@ -236,7 +259,21 @@ public sealed class OpenTkAppHost
         {
             _renderer?.Dispose();
             _renderer = null;
+            _fpsOverlay?.Dispose();
+            _fpsOverlay = null;
             base.OnUnload();
         }
+    }
+
+    private static bool IsFpsOverlayEnabled()
+    {
+        var raw = Environment.GetEnvironmentVariable("OTK_SHOW_FPS");
+        if (string.IsNullOrWhiteSpace(raw))
+        {
+            return false;
+        }
+
+        var normalized = raw.Trim().ToLowerInvariant();
+        return normalized is "1" or "true" or "yes" or "enabled";
     }
 }
