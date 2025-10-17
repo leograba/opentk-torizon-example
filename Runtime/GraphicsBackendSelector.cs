@@ -113,6 +113,9 @@ public static class GraphicsBackendSelector
             return true;
         }
 
-        return false;
+        var runtimeDir = environmentProvider("XDG_RUNTIME_DIR");
+        var display = environmentProvider("DISPLAY");
+
+        return !string.IsNullOrWhiteSpace(runtimeDir) && string.IsNullOrWhiteSpace(display);
     }
 }

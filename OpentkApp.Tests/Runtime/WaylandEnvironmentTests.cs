@@ -13,11 +13,17 @@ public sealed class WaylandEnvironmentTests
         var previousDisplay = Environment.GetEnvironmentVariable(DisplayVariable);
         var expectedDir = "/tmp/1000-runtime-dir";
         var directoryExisted = Directory.Exists(expectedDir);
+        var previousWaylandDisplay = Environment.GetEnvironmentVariable(WaylandDisplayVariable);
+        var previousGlfwPlatform = Environment.GetEnvironmentVariable(GlfwPlatformVariable);
+        var previousGlfwUseWayland = Environment.GetEnvironmentVariable(GlfwUseWaylandVariable);
 
         try
         {
             Environment.SetEnvironmentVariable(RuntimeDirVariable, null);
             Environment.SetEnvironmentVariable(DisplayVariable, null);
+            Environment.SetEnvironmentVariable(WaylandDisplayVariable, null);
+            Environment.SetEnvironmentVariable(GlfwPlatformVariable, null);
+            Environment.SetEnvironmentVariable(GlfwUseWaylandVariable, null);
 
             WaylandEnvironment.Configure();
 
@@ -31,11 +37,17 @@ public sealed class WaylandEnvironmentTests
                     UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute,
                     mode);
             }
+            Assert.Equal(DefaultWaylandDisplay, Environment.GetEnvironmentVariable(WaylandDisplayVariable));
+            Assert.Equal("wayland", Environment.GetEnvironmentVariable(GlfwPlatformVariable));
+            Assert.Equal("1", Environment.GetEnvironmentVariable(GlfwUseWaylandVariable));
         }
         finally
         {
             Environment.SetEnvironmentVariable(RuntimeDirVariable, previousRuntimeDir);
             Environment.SetEnvironmentVariable(DisplayVariable, previousDisplay);
+            Environment.SetEnvironmentVariable(WaylandDisplayVariable, previousWaylandDisplay);
+            Environment.SetEnvironmentVariable(GlfwPlatformVariable, previousGlfwPlatform);
+            Environment.SetEnvironmentVariable(GlfwUseWaylandVariable, previousGlfwUseWayland);
 
             if (!directoryExisted && Directory.Exists(expectedDir))
             {
@@ -66,4 +78,8 @@ public sealed class WaylandEnvironmentTests
 
     private const string RuntimeDirVariable = "XDG_RUNTIME_DIR";
     private const string DisplayVariable = "DISPLAY";
+    private const string WaylandDisplayVariable = "WAYLAND_DISPLAY";
+    private const string GlfwPlatformVariable = "GLFW_PLATFORM";
+    private const string GlfwUseWaylandVariable = "GLFW_USE_WAYLAND";
+    private const string DefaultWaylandDisplay = "wayland-0";
 }

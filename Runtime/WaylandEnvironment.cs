@@ -7,6 +7,10 @@ public static class WaylandEnvironment
     private const string RuntimeDirVariable = "XDG_RUNTIME_DIR";
     private const string DefaultRuntimeDir = "/tmp/1000-runtime-dir";
     private const string DisplayVariable = "DISPLAY";
+    private const string WaylandDisplayVariable = "WAYLAND_DISPLAY";
+    private const string DefaultWaylandDisplay = "wayland-0";
+    private const string GlfwPlatformVariable = "GLFW_PLATFORM";
+    private const string GlfwUseWaylandVariable = "GLFW_USE_WAYLAND";
 
     public static void Configure()
     {
@@ -29,6 +33,10 @@ public static class WaylandEnvironment
         {
             Environment.SetEnvironmentVariable(DisplayVariable, null);
         }
+
+        EnsureVariable(WaylandDisplayVariable, DefaultWaylandDisplay);
+        EnsureVariable(GlfwPlatformVariable, "wayland");
+        EnsureVariable(GlfwUseWaylandVariable, "1");
     }
 
     [System.Runtime.Versioning.SupportedOSPlatform("linux")]
@@ -50,6 +58,14 @@ public static class WaylandEnvironment
         }
         catch (IOException)
         {
+        }
+    }
+
+    private static void EnsureVariable(string name, string value)
+    {
+        if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(name)))
+        {
+            Environment.SetEnvironmentVariable(name, value);
         }
     }
 }

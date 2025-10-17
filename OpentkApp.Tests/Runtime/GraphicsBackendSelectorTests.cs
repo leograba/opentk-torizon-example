@@ -46,6 +46,32 @@ public sealed class GraphicsBackendSelectorTests
     }
 
     [Fact]
+    public void Select_ReturnsGles_WhenRuntimeDirPresentAndDisplayMissing_OnX64()
+    {
+        var result = Select(
+            Architecture.X64,
+            new Dictionary<string, string?>
+            {
+                { "XDG_RUNTIME_DIR", "/tmp/runtime" }
+            });
+
+        Assert.Equal(GraphicsApiKind.OpenGles, result.Api);
+    }
+
+    [Fact]
+    public void Select_ReturnsOpenGl_WhenDisplaySet_OnX64()
+    {
+        var result = Select(
+            Architecture.X64,
+            new Dictionary<string, string?>
+            {
+                { "DISPLAY", ":0" }
+            });
+
+        Assert.Equal(GraphicsApiKind.OpenGl, result.Api);
+    }
+
+    [Fact]
     public void Select_AllowsForceBackend_ToGles()
     {
         var result = Select(
