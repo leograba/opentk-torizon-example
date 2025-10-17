@@ -48,14 +48,6 @@
                     "value": "wayland-0"
                 },
                 {
-                    "name": "QT_QPA_PLATFORM",
-                    "value": "wayland"
-                },
-                {
-                    "name": "SDL_VIDEODRIVER",
-                    "value": "wayland"
-                },
-                {
                     "name": "GLFW_PLATFORM",
                     "value": "wayland"
                 },
@@ -105,14 +97,6 @@
                     "value": "wayland-0"
                 },
                 {
-                    "name": "QT_QPA_PLATFORM",
-                    "value": "wayland"
-                },
-                {
-                    "name": "SDL_VIDEODRIVER",
-                    "value": "wayland"
-                },
-                {
                     "name": "GLFW_PLATFORM",
                     "value": "wayland"
                 },
@@ -160,14 +144,6 @@
                 {
                     "name": "WAYLAND_DISPLAY",
                     "value": "wayland-0"
-                },
-                {
-                    "name": "QT_QPA_PLATFORM",
-                    "value": "wayland"
-                },
-                {
-                    "name": "SDL_VIDEODRIVER",
-                    "value": "wayland"
                 },
                 {
                     "name": "GLFW_PLATFORM",
