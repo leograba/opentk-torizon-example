@@ -1,10 +1,9 @@
 using OpentkApp.Runtime;
 using OpentkApp.Rendering;
 
-var runtime = new RuntimeEnvironment();
-var host = new OpenTkAppHost(runtime);
-
 WaylandEnvironment.Configure();
+
+var host = new OpenTkAppHost();
 
 using var cancellationSource = new CancellationTokenSource();
 

@@ -1,5 +1,5 @@
-using System.Runtime.InteropServices;
 using OpentkApp.Runtime;
+using System.Runtime.InteropServices;
 using OpenTK.Mathematics;
 using OpenTK.Windowing.Common;
 using OpenTK.Windowing.Desktop;
@@ -9,23 +9,14 @@ namespace OpentkApp.Rendering;
 
 public sealed class OpenTkAppHost
 {
-    private readonly IRuntimeEnvironment _runtime;
-    private readonly GraphicsBackendSelector _selector;
-
     private static readonly GLFWCallbacks.ErrorCallback WaylandAwareErrorCallback = HandleGlfwError;
     private static bool _glfwErrorCallbackConfigured;
-
-    public OpenTkAppHost(IRuntimeEnvironment runtime)
-    {
-        _runtime = runtime;
-        _selector = new GraphicsBackendSelector(runtime);
-    }
 
     public void Run(CancellationToken cancellationToken)
     {
         ConfigureGlfwErrorHandling();
 
-        var selection = _selector.Select();
+        var selection = GraphicsBackendSelector.Select();
         var backend = CreateBackend(selection.Api);
 
         var nativeSettings = BuildNativeWindowSettings(selection, IsWaylandSession());
@@ -116,22 +107,9 @@ public sealed class OpenTkAppHost
             !string.IsNullOrWhiteSpace(value) &&
             value.Trim().Equals(expected, StringComparison.OrdinalIgnoreCase);
 
-        if (Matches(_runtime.GetEnvironmentVariable("XDG_SESSION_TYPE"), "wayland"))
-        {
-            return true;
-        }
-
-        if (!string.IsNullOrWhiteSpace(_runtime.GetEnvironmentVariable("WAYLAND_DISPLAY")))
-        {
-            return true;
-        }
-
-        if (Matches(_runtime.GetEnvironmentVariable("GLFW_PLATFORM"), "wayland"))
-        {
-            return true;
-        }
-
-        return false;
+        return Matches(Environment.GetEnvironmentVariable("XDG_SESSION_TYPE"), "wayland") ||
+               !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("WAYLAND_DISPLAY")) ||
+               Matches(Environment.GetEnvironmentVariable("GLFW_PLATFORM"), "wayland");
     }
 
     private static void HandleGlfwError(ErrorCode errorCode, string description)

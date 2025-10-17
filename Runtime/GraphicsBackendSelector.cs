@@ -2,34 +2,32 @@ using System.Runtime.InteropServices;
 
 namespace OpentkApp.Runtime;
 
-public sealed class GraphicsBackendSelector
+public static class GraphicsBackendSelector
 {
     private static readonly Version DefaultOpenGlVersion = new(4, 6);
     private static readonly Version DefaultOpenGlesVersion = new(3, 1);
 
-    private readonly IRuntimeEnvironment _runtime;
+    public static GraphicsBackendSelection Select()
+        => Select(RuntimeInformation.ProcessArchitecture, Environment.GetEnvironmentVariable);
 
-    public GraphicsBackendSelector(IRuntimeEnvironment runtime)
-    {
-        _runtime = runtime;
-    }
-
-    public GraphicsBackendSelection Select()
+    internal static GraphicsBackendSelection Select(
+        Architecture architecture,
+        Func<string, string?> environmentProvider)
     {
         var forcedBackend = ParseForcedBackend(
-            _runtime.GetEnvironmentVariable(RuntimeEnvironmentVariableNames.ForceBackend));
+            environmentProvider(RuntimeEnvironmentVariableNames.ForceBackend));
 
-        var defaultBackend = InferDefaultBackend(_runtime.Architecture);
+        var defaultBackend = InferDefaultBackend(architecture);
 
-        if (!forcedBackend.HasValue)
+        if (!forcedBackend.HasValue && IsWaylandSession(environmentProvider))
         {
-            defaultBackend = AdjustBackendForEnvironment(defaultBackend);
+            defaultBackend = GraphicsApiKind.OpenGles;
         }
 
         var api = forcedBackend ?? defaultBackend;
 
         var versionOverride = ParseVersionOverride(
-            _runtime.GetEnvironmentVariable(RuntimeEnvironmentVariableNames.ForceVersion));
+            environmentProvider(RuntimeEnvironmentVariableNames.ForceVersion));
 
         var version = versionOverride ?? GetDefaultVersion(api);
 
@@ -94,33 +92,23 @@ public sealed class GraphicsBackendSelector
         };
     }
 
-    private GraphicsApiKind AdjustBackendForEnvironment(GraphicsApiKind backend)
-    {
-        if (backend == GraphicsApiKind.OpenGl && IsWaylandSession())
-        {
-            return GraphicsApiKind.OpenGles;
-        }
-
-        return backend;
-    }
-
-    private bool IsWaylandSession()
+    internal static bool IsWaylandSession(Func<string, string?> environmentProvider)
     {
         static bool Matches(string? value, string expected) =>
             !string.IsNullOrWhiteSpace(value) &&
             value.Trim().Equals(expected, StringComparison.OrdinalIgnoreCase);
 
-        if (Matches(_runtime.GetEnvironmentVariable("XDG_SESSION_TYPE"), "wayland"))
+        if (Matches(environmentProvider("XDG_SESSION_TYPE"), "wayland"))
         {
             return true;
         }
 
-        if (!string.IsNullOrWhiteSpace(_runtime.GetEnvironmentVariable("WAYLAND_DISPLAY")))
+        if (!string.IsNullOrWhiteSpace(environmentProvider("WAYLAND_DISPLAY")))
         {
             return true;
         }
 
-        if (Matches(_runtime.GetEnvironmentVariable("GLFW_PLATFORM"), "wayland"))
+        if (Matches(environmentProvider("GLFW_PLATFORM"), "wayland"))
         {
             return true;
         }
