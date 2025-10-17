@@ -5,6 +5,7 @@ namespace OpentkApp.Runtime;
 public sealed class AverageFpsTracker
 {
     private readonly double _intervalSeconds;
+    private readonly double _intervalTolerance;
     private double _accumulatedSeconds;
     private int _frameCount;
 
@@ -16,6 +17,7 @@ public sealed class AverageFpsTracker
         }
 
         _intervalSeconds = interval.TotalSeconds;
+        _intervalTolerance = Math.Max(1e-9, _intervalSeconds * 1e-9);
         LastAverage = double.NaN;
     }
 
@@ -31,7 +33,7 @@ public sealed class AverageFpsTracker
         _accumulatedSeconds += deltaSeconds;
         _frameCount++;
 
-        if (_accumulatedSeconds + double.Epsilon < _intervalSeconds)
+        if (_accumulatedSeconds + _intervalTolerance < _intervalSeconds)
         {
             averageFps = 0;
             return false;

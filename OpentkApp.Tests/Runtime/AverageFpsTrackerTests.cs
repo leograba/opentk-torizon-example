@@ -44,10 +44,11 @@ public sealed class AverageFpsTrackerTests
         var fastDelta = 1d / 120d;
         var slowDelta = 1d / 30d;
         var averages = new List<double>();
+        var totalFrames = 3600 + 900;
 
-        for (var i = 0; i < 3600; i++)
+        for (var i = 0; i < totalFrames; i++)
         {
-            var delta = i < 1800 ? fastDelta : slowDelta;
+            var delta = i < 3600 ? fastDelta : slowDelta;
             if (tracker.AddFrame(delta, out var average))
             {
                 averages.Add(average);
