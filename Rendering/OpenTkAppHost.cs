@@ -4,7 +4,11 @@ using OpenTK.Mathematics;
 using OpenTK.Windowing.Common;
 using OpenTK.Windowing.Desktop;
 using OpenTK.Windowing.GraphicsLibraryFramework;
-using OpenTK.Graphics.ES30;
+using GL = OpenTK.Graphics.ES30.GL;
+using GL4 = OpenTK.Graphics.OpenGL4.GL;
+using EnableCap = OpenTK.Graphics.ES30.EnableCap;
+using CullFaceMode = OpenTK.Graphics.ES30.CullFaceMode;
+using ClearBufferMask = OpenTK.Graphics.ES30.ClearBufferMask;
 
 namespace OpentkApp.Rendering;
 
@@ -18,6 +22,7 @@ public sealed class OpenTkAppHost
         ConfigureGlfwErrorHandling();
 
         var selection = GraphicsBackendSelector.Select();
+
         var nativeSettings = BuildNativeWindowSettings(selection, IsWaylandSession());
 
         Console.WriteLine(
@@ -84,7 +89,7 @@ public sealed class OpenTkAppHost
         return !isWaylandSession;
     }
 
-    private bool IsWaylandSession()
+    private static bool IsWaylandSession()
     {
         static bool Matches(string? value, string expected) =>
             !string.IsNullOrWhiteSpace(value) &&
@@ -116,10 +121,14 @@ public sealed class OpenTkAppHost
     {
         private readonly GraphicsApiKind _api;
         private CubeRenderer? _renderer;
-        private double _elapsedSeconds;
+        private Vector2 _angularVelocity;
         private float _rotationX;
         private float _rotationY;
         private bool _isDragging;
+
+        private const float DragSensitivity = 0.005f;
+        private const float SpinSpeedDegrees = 10f;
+        private const float InertiaDamping = 3f;
 
         public DemoWindow(
             GameWindowSettings gameWindowSettings,
@@ -137,10 +146,10 @@ public sealed class OpenTkAppHost
             switch (_api)
             {
                 case GraphicsApiKind.OpenGl:
-                    OpenTK.Graphics.OpenGL4.GL.LoadBindings(new GLFWBindingsContext());
+                    GL4.LoadBindings(new GLFWBindingsContext());
                     break;
                 case GraphicsApiKind.OpenGles:
-                    OpenTK.Graphics.ES30.GL.LoadBindings(new GLFWBindingsContext());
+                    GL.LoadBindings(new GLFWBindingsContext());
                     break;
                 default:
                     throw new ArgumentOutOfRangeException(nameof(_api), _api, null);
@@ -157,9 +166,13 @@ public sealed class OpenTkAppHost
         {
             base.OnRenderFrame(args);
 
-            _elapsedSeconds += args.Time;
+            _rotationX += _angularVelocity.X * (float)args.Time;
+            _rotationY += _angularVelocity.Y * (float)args.Time;
+            _rotationY += MathHelper.DegreesToRadians(SpinSpeedDegrees) * (float)args.Time;
 
-            _rotationY += (float)(MathHelper.DegreesToRadians(20f) * args.Time);
+            var decay = MathF.Exp(-InertiaDamping * (float)args.Time);
+            _angularVelocity *= decay;
+
             var model = Matrix4.CreateRotationX(_rotationX) * Matrix4.CreateRotationY(_rotationY);
 
             GL.ClearColor(0.02f, 0.05f, 0.1f, 1f);
@@ -167,16 +180,6 @@ public sealed class OpenTkAppHost
 
             _renderer?.Render(model);
             SwapBuffers();
-        }
-
-        protected override void OnUpdateFrame(FrameEventArgs args)
-        {
-            base.OnUpdateFrame(args);
-
-            if (KeyboardState.IsKeyPressed(Keys.Escape))
-            {
-                Close();
-            }
         }
 
         protected override void OnResize(ResizeEventArgs e)
@@ -212,9 +215,20 @@ public sealed class OpenTkAppHost
 
             if (_isDragging)
             {
-                var delta = e.Delta;
-                _rotationX += MathHelper.DegreesToRadians(-delta.Y * 0.5f);
-                _rotationY += MathHelper.DegreesToRadians(-delta.X * 0.5f);
+                var deltaRotation = new Vector2(-e.Delta.Y, -e.Delta.X) * DragSensitivity;
+                _rotationX += deltaRotation.X;
+                _rotationY += deltaRotation.Y;
+                _angularVelocity = deltaRotation * 60f;
+            }
+        }
+
+        protected override void OnUpdateFrame(FrameEventArgs args)
+        {
+            base.OnUpdateFrame(args);
+
+            if (KeyboardState.IsKeyPressed(Keys.Escape))
+            {
+                Close();
             }
         }
 
