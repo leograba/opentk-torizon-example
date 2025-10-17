@@ -42,9 +42,6 @@ services:
     image: ${LOCAL_REGISTRY}:5002/opentk-app-debug:${TAG}
     environment:
       - XDG_RUNTIME_DIR=/tmp/1000-runtime-dir
-      - WAYLAND_DISPLAY=wayland-0
-      - GLFW_PLATFORM=wayland
-      - GLFW_USE_WAYLAND=1
     volumes:
       - type: bind
         source: /tmp
@@ -74,9 +71,6 @@ services:
     image: ${DOCKER_LOGIN}/opentk-app:${TAG}
     environment:
       - XDG_RUNTIME_DIR=/tmp/1000-runtime-dir
-      - WAYLAND_DISPLAY=wayland-0
-      - GLFW_PLATFORM=wayland
-      - GLFW_USE_WAYLAND=1
     volumes:
       - type: bind
         source: /tmp
