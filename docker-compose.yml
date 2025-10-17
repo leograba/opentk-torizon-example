@@ -43,6 +43,7 @@ services:
     environment:
       - XDG_RUNTIME_DIR=/tmp/1000-runtime-dir
       - OTK_SHOW_FPS=true
+      - OTK_WINDOW_MODE=fullscreen
     volumes:
       - type: bind
         source: /tmp
@@ -73,6 +74,7 @@ services:
     environment:
       - XDG_RUNTIME_DIR=/tmp/1000-runtime-dir
       - OTK_SHOW_FPS=true
+      - OTK_WINDOW_MODE=fullscreen
     volumes:
       - type: bind
         source: /tmp

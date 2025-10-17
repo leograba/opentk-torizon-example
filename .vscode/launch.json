@@ -49,6 +49,10 @@
                 {
                     "name": "OTK_SHOW_FPS",
                     "value": "true"
+                },
+                {
+                    "name": "OTK_WINDOW_MODE",
+                    "value": "fullscreen"
                 }
             ]
         },
@@ -86,6 +90,10 @@
                 {
                     "name": "OTK_SHOW_FPS",
                     "value": "true"
+                },
+                {
+                    "name": "OTK_WINDOW_MODE",
+                    "value": "fullscreen"
                 }
             ]
         },
@@ -123,6 +131,10 @@
                 {
                     "name": "OTK_SHOW_FPS",
                     "value": "true"
+                },
+                {
+                    "name": "OTK_WINDOW_MODE",
+                    "value": "fullscreen"
                 }
             ]
         }

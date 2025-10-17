@@ -22,17 +22,16 @@ public sealed class OpenTkAppHost
         ConfigureGlfwErrorHandling();
 
         var selection = GraphicsBackendSelector.Select();
+        var windowMode = WindowModeSelector.Select();
+        var nativeSettings = BuildNativeWindowSettings(selection, IsWaylandSession(), windowMode);
 
-        var nativeSettings = BuildNativeWindowSettings(selection, IsWaylandSession());
-
-        Console.WriteLine(
-            $"[OpenTK] Backend: {selection.Api} - Version {selection.Version}");
-
+        AppLogger.Info("OpenTK", $"Backend: {selection.Api} - Version {selection.Version}");
         var gameWindowSettings = GameWindowSettings.Default;
         var showFps = IsFpsOverlayEnabled();
-        Console.WriteLine($"FPS counter: {(showFps ? "enabled" : "disabled")}");
+        AppLogger.Info("FPS", $"Counter: {(showFps ? "enabled" : "disabled")}");
+        AppLogger.Info("Window", $"Mode: {(windowMode == WindowMode.Fullscreen ? "fullscreen" : "windowed")}");
 
-        using var window = new DemoWindow(gameWindowSettings, nativeSettings, selection.Api, showFps);
+        using var window = new DemoWindow(gameWindowSettings, nativeSettings, selection.Api, showFps, windowMode);
 
         using var registration = cancellationToken.Register(window.Close);
 
@@ -55,7 +54,7 @@ public sealed class OpenTkAppHost
         _glfwErrorCallbackConfigured = true;
     }
 
-    internal static NativeWindowSettings BuildNativeWindowSettings(GraphicsBackendSelection selection, bool isWaylandSession)
+    internal static NativeWindowSettings BuildNativeWindowSettings(GraphicsBackendSelection selection, bool isWaylandSession, WindowMode windowMode)
     {
         var nativeSettings = new NativeWindowSettings
         {
@@ -64,7 +63,7 @@ public sealed class OpenTkAppHost
             Flags = ContextFlags.ForwardCompatible,
             StartVisible = true,
             StartFocused = ShouldStartFocused(isWaylandSession),
-            WindowBorder = WindowBorder.Fixed
+            WindowBorder = windowMode == WindowMode.Fullscreen ? WindowBorder.Hidden : WindowBorder.Fixed
         };
 
         switch (selection.Api)
@@ -111,7 +110,7 @@ public sealed class OpenTkAppHost
                 description.Contains("Focusing a window requires user interaction", StringComparison.OrdinalIgnoreCase) ||
                 description.Contains("Standard cursor shape unavailable", StringComparison.OrdinalIgnoreCase))
             {
-                Console.WriteLine($"[GLFW] {description} (ignored)");
+                AppLogger.Info("GLFW", $"{description} (ignored)");
                 return;
             }
         }
@@ -124,6 +123,7 @@ public sealed class OpenTkAppHost
         private readonly GraphicsApiKind _api;
         private CubeRenderer? _renderer;
         private readonly bool _showFps;
+        private readonly WindowMode _windowMode;
         private readonly FpsCounter _fpsCounter = new();
         private readonly AverageFpsTracker _fpsLogTracker = new(TimeSpan.FromSeconds(30));
         private FpsOverlay? _fpsOverlay;
@@ -131,6 +131,7 @@ public sealed class OpenTkAppHost
         private float _rotationX;
         private float _rotationY;
         private bool _isDragging;
+        private float _cubeScale = 1f;
 
         private const float DragSensitivity = 0.005f;
         private const float SpinSpeedDegrees = 10f;
@@ -140,11 +141,13 @@ public sealed class OpenTkAppHost
             GameWindowSettings gameWindowSettings,
             NativeWindowSettings nativeWindowSettings,
             GraphicsApiKind api,
-            bool showFps)
+            bool showFps,
+            WindowMode windowMode)
             : base(gameWindowSettings, nativeWindowSettings)
         {
             _api = api;
             _showFps = showFps;
+            _windowMode = windowMode;
         }
 
         protected override void OnLoad()
@@ -168,6 +171,16 @@ public sealed class OpenTkAppHost
             GL.CullFace(CullFaceMode.Back);
 
             _renderer = new CubeRenderer(Size);
+            UpdateCubeScale(Size);
+
+            if (_windowMode == WindowMode.Fullscreen)
+            {
+                WindowState = WindowState.Fullscreen;
+            }
+            else
+            {
+                WindowState = WindowState.Normal;
+            }
 
             if (_showFps)
             {
@@ -186,7 +199,8 @@ public sealed class OpenTkAppHost
             var decay = MathF.Exp(-InertiaDamping * (float)args.Time);
             _angularVelocity *= decay;
 
-            var model = Matrix4.CreateRotationX(_rotationX) * Matrix4.CreateRotationY(_rotationY);
+            var rotation = Matrix4.CreateRotationX(_rotationX) * Matrix4.CreateRotationY(_rotationY);
+            var model = Matrix4.CreateScale(_cubeScale) * rotation;
 
             GL.ClearColor(0.02f, 0.05f, 0.1f, 1f);
             GL.Clear(ClearBufferMask.ColorBufferBit | ClearBufferMask.DepthBufferBit);
@@ -217,6 +231,7 @@ public sealed class OpenTkAppHost
             GL.Viewport(0, 0, e.Width, e.Height);
             _renderer?.UpdateViewport(new Vector2i(e.Width, e.Height));
             _fpsOverlay?.UpdateViewport(new Vector2i(e.Width, e.Height));
+            UpdateCubeScale(new Vector2i(e.Width, e.Height));
         }
 
         protected override void OnMouseDown(MouseButtonEventArgs e)
@@ -270,11 +285,16 @@ public sealed class OpenTkAppHost
             _fpsOverlay = null;
             base.OnUnload();
         }
+
+        private void UpdateCubeScale(Vector2i viewportSize)
+        {
+            _cubeScale = CubeScaleCalculator.ComputeScale(viewportSize);
+        }
     }
 
     private static bool IsFpsOverlayEnabled()
     {
-        var raw = Environment.GetEnvironmentVariable("OTK_SHOW_FPS");
+        var raw = Environment.GetEnvironmentVariable(RuntimeEnvironmentVariableNames.ShowFps);
         if (string.IsNullOrWhiteSpace(raw))
         {
             return false;
