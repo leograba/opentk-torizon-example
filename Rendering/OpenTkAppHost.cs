@@ -1,5 +1,6 @@
-using OpentkApp.Runtime;
 using System.Runtime.InteropServices;
+using System.Threading;
+using OpentkApp.Runtime;
 using OpenTK.Mathematics;
 using OpenTK.Windowing.Common;
 using OpenTK.Windowing.Desktop;
@@ -31,7 +32,7 @@ public sealed class OpenTkAppHost
         AppLogger.Info("FPS", $"Counter: {(showFps ? "enabled" : "disabled")}");
         AppLogger.Info("Window", $"Mode: {(windowMode == WindowMode.Fullscreen ? "fullscreen" : "windowed")}");
 
-        using var window = new DemoWindow(gameWindowSettings, nativeSettings, selection.Api, showFps, windowMode);
+        using var window = new DemoWindow(gameWindowSettings, nativeSettings, selection.Api, showFps, windowMode, cancellationToken);
 
         using var registration = cancellationToken.Register(window.Close);
 
@@ -126,6 +127,7 @@ public sealed class OpenTkAppHost
         private readonly WindowMode _windowMode;
         private readonly FpsCounter _fpsCounter = new();
         private readonly AverageFpsTracker _fpsLogTracker = new(TimeSpan.FromSeconds(30));
+        private readonly CancellationToken _cancellationToken;
         private FpsOverlay? _fpsOverlay;
         private Vector2 _angularVelocity;
         private float _rotationX;
@@ -142,12 +144,14 @@ public sealed class OpenTkAppHost
             NativeWindowSettings nativeWindowSettings,
             GraphicsApiKind api,
             bool showFps,
-            WindowMode windowMode)
+            WindowMode windowMode,
+            CancellationToken cancellationToken)
             : base(gameWindowSettings, nativeWindowSettings)
         {
             _api = api;
             _showFps = showFps;
             _windowMode = windowMode;
+            _cancellationToken = cancellationToken;
         }
 
         protected override void OnLoad()
@@ -190,6 +194,12 @@ public sealed class OpenTkAppHost
 
         protected override void OnRenderFrame(FrameEventArgs args)
         {
+            if (_cancellationToken.IsCancellationRequested)
+            {
+                Close();
+                return;
+            }
+
             base.OnRenderFrame(args);
 
             _rotationX += _angularVelocity.X * (float)args.Time;
@@ -269,6 +279,12 @@ public sealed class OpenTkAppHost
 
         protected override void OnUpdateFrame(FrameEventArgs args)
         {
+            if (_cancellationToken.IsCancellationRequested)
+            {
+                Close();
+                return;
+            }
+
             base.OnUpdateFrame(args);
 
             if (KeyboardState.IsKeyPressed(Keys.Escape))
