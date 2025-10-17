@@ -1,6 +1,8 @@
-# OpentkApp Workspace
+# OpenTK on Torizon PoC
 
-This repository contains a multi-container Torizon application that renders an OpenTK scene on a Wayland compositor. The solution is structured for the Toradex VS Code Extension workflows and targets both the current AMD64 QEMU device and future ARM64 hardware in the i.MX8 family.
+This repository contains a Torizon application that renders an OpenTK scene on a Wayland compositor. The solution is structured for the Toradex VS Code Extension workflows.
+
+It has been tested on an x86 QEMU virtual target.
 
 ## Repository Layout
 
