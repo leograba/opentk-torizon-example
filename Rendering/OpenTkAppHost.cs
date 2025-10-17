@@ -170,6 +170,9 @@ public sealed class OpenTkAppHost
                     throw new ArgumentOutOfRangeException(nameof(_api), _api, null);
             }
 
+            AppLogger.Info("GL", "Collecting context information...");
+            new GlInfoReporter().Report();
+
             GL.Enable(EnableCap.DepthTest);
             GL.Enable(EnableCap.CullFace);
             GL.CullFace(CullFaceMode.Back);
