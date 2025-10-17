@@ -37,7 +37,37 @@
                 ],
                 "debuggerPath": "/vsdbg/vsdbg"
             },
-            "preLaunchTask": "deploy-torizon-arm"
+            "preLaunchTask": "deploy-torizon-arm",
+            "environment": [
+                {
+                    "name": "XDG_RUNTIME_DIR",
+                    "value": "/tmp/1000-runtime-dir"
+                },
+                {
+                    "name": "WAYLAND_DISPLAY",
+                    "value": "wayland-0"
+                },
+                {
+                    "name": "QT_QPA_PLATFORM",
+                    "value": "wayland"
+                },
+                {
+                    "name": "SDL_VIDEODRIVER",
+                    "value": "wayland"
+                },
+                {
+                    "name": "GLFW_PLATFORM",
+                    "value": "wayland"
+                },
+                {
+                    "name": "XDG_SESSION_TYPE",
+                    "value": "wayland"
+                },
+                {
+                    "name": "GLFW_USE_WAYLAND",
+                    "value": "1"
+                }
+            ]
         },
         {
             "name": "Torizon arm64",
@@ -64,7 +94,37 @@
                 ],
                 "debuggerPath": "/vsdbg/vsdbg"
             },
-            "preLaunchTask": "deploy-torizon-arm64"
+            "preLaunchTask": "deploy-torizon-arm64",
+            "environment": [
+                {
+                    "name": "XDG_RUNTIME_DIR",
+                    "value": "/tmp/1000-runtime-dir"
+                },
+                {
+                    "name": "WAYLAND_DISPLAY",
+                    "value": "wayland-0"
+                },
+                {
+                    "name": "QT_QPA_PLATFORM",
+                    "value": "wayland"
+                },
+                {
+                    "name": "SDL_VIDEODRIVER",
+                    "value": "wayland"
+                },
+                {
+                    "name": "GLFW_PLATFORM",
+                    "value": "wayland"
+                },
+                {
+                    "name": "XDG_SESSION_TYPE",
+                    "value": "wayland"
+                },
+                {
+                    "name": "GLFW_USE_WAYLAND",
+                    "value": "1"
+                }
+            ]
         },
         {
             "name": "Torizon amd64",
@@ -91,7 +151,37 @@
                 ],
                 "debuggerPath": "/vsdbg/vsdbg"
             },
-            "preLaunchTask": "deploy-torizon-amd64"
+            "preLaunchTask": "deploy-torizon-amd64",
+            "environment": [
+                {
+                    "name": "XDG_RUNTIME_DIR",
+                    "value": "/tmp/1000-runtime-dir"
+                },
+                {
+                    "name": "WAYLAND_DISPLAY",
+                    "value": "wayland-0"
+                },
+                {
+                    "name": "QT_QPA_PLATFORM",
+                    "value": "wayland"
+                },
+                {
+                    "name": "SDL_VIDEODRIVER",
+                    "value": "wayland"
+                },
+                {
+                    "name": "GLFW_PLATFORM",
+                    "value": "wayland"
+                },
+                {
+                    "name": "XDG_SESSION_TYPE",
+                    "value": "wayland"
+                },
+                {
+                    "name": "GLFW_USE_WAYLAND",
+                    "value": "1"
+                }
+            ]
         }
     ]
 }
