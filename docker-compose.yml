@@ -42,6 +42,7 @@ services:
     image: ${LOCAL_REGISTRY}:5002/opentk-app-debug:${TAG}
     environment:
       - XDG_RUNTIME_DIR=/tmp/1000-runtime-dir
+      - OTK_SHOW_FPS=true
     volumes:
       - type: bind
         source: /tmp
@@ -71,6 +72,7 @@ services:
     image: ${DOCKER_LOGIN}/opentk-app:${TAG}
     environment:
       - XDG_RUNTIME_DIR=/tmp/1000-runtime-dir
+      - OTK_SHOW_FPS=true
     volumes:
       - type: bind
         source: /tmp

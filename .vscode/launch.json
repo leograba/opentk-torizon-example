@@ -10,7 +10,10 @@
             "args": [],
             "cwd": "${workspaceFolder}",
             "console": "internalConsole",
-            "stopAtEntry": false
+            "stopAtEntry": false,
+            "env": {
+                "OTK_SHOW_FPS": "true"
+            }
         },
         {
             "name": "Torizon arm32",
@@ -42,6 +45,10 @@
                 {
                     "name": "XDG_RUNTIME_DIR",
                     "value": "/tmp/1000-runtime-dir"
+                },
+                {
+                    "name": "OTK_SHOW_FPS",
+                    "value": "true"
                 }
             ]
         },
@@ -75,6 +82,10 @@
                 {
                     "name": "XDG_RUNTIME_DIR",
                     "value": "/tmp/1000-runtime-dir"
+                },
+                {
+                    "name": "OTK_SHOW_FPS",
+                    "value": "true"
                 }
             ]
         },
@@ -108,6 +119,10 @@
                 {
                     "name": "XDG_RUNTIME_DIR",
                     "value": "/tmp/1000-runtime-dir"
+                },
+                {
+                    "name": "OTK_SHOW_FPS",
+                    "value": "true"
                 }
             ]
         }
