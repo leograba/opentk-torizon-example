@@ -103,16 +103,16 @@ internal sealed class CubeRenderer : IDisposable
         var toradexPath = Path.Combine(basePath, "toradex-avatar.svg");
 
         var torizonBlue = SKColor.Parse("#00172E");
-        var toradexGreen = SKColor.Parse("#96C837");
+        var toradexBlue = SKColor.Parse("#00508C");
 
         var faces = new[]
         {
-            (Path: torizonPath, Background: torizonBlue),
-            (Path: toradexPath, Background: toradexGreen),
-            (Path: torizonPath, Background: torizonBlue),
-            (Path: toradexPath, Background: toradexGreen),
-            (Path: torizonPath, Background: torizonBlue),
-            (Path: toradexPath, Background: toradexGreen)
+            (Path: torizonPath, Background: torizonBlue),   // Front
+            (Path: toradexPath, Background: toradexBlue),   // Back
+            (Path: toradexPath, Background: toradexBlue),   // Left
+            (Path: torizonPath, Background: torizonBlue),   // Right
+            (Path: torizonPath, Background: torizonBlue),   // Top
+            (Path: toradexPath, Background: toradexBlue)    // Bottom
         };
 
         var textures = new int[FaceCount];
