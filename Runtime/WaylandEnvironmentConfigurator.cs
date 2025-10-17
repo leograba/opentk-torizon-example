@@ -8,7 +8,10 @@ public sealed class WaylandEnvironmentConfigurator
             ["XDG_RUNTIME_DIR"] = "/tmp/1000-runtime-dir",
             ["WAYLAND_DISPLAY"] = "wayland-0",
             ["QT_QPA_PLATFORM"] = "wayland",
-            ["SDL_VIDEODRIVER"] = "wayland"
+            ["SDL_VIDEODRIVER"] = "wayland",
+            ["GLFW_PLATFORM"] = "wayland",
+            ["XDG_SESSION_TYPE"] = "wayland",
+            ["GLFW_USE_WAYLAND"] = "1"
         };
 
     private readonly IRuntimeEnvironment _runtime;
@@ -18,9 +21,10 @@ public sealed class WaylandEnvironmentConfigurator
         _runtime = runtime;
     }
 
-    public IReadOnlyDictionary<string, string> BuildOverrides()
+    public WaylandEnvironmentOverrides BuildOverrides()
     {
-        var overrides = new Dictionary<string, string>(StringComparer.Ordinal);
+        var variablesToSet = new Dictionary<string, string>(StringComparer.Ordinal);
+        var variablesToUnset = new List<string>();
 
         foreach (var pair in DefaultValues)
         {
@@ -28,10 +32,16 @@ public sealed class WaylandEnvironmentConfigurator
 
             if (string.IsNullOrWhiteSpace(current))
             {
-                overrides[pair.Key] = pair.Value;
+                variablesToSet[pair.Key] = pair.Value;
             }
         }
 
-        return overrides;
+        var display = _runtime.GetEnvironmentVariable("DISPLAY");
+        if (!string.IsNullOrWhiteSpace(display))
+        {
+            variablesToUnset.Add("DISPLAY");
+        }
+
+        return new WaylandEnvironmentOverrides(variablesToSet, variablesToUnset);
     }
 }

@@ -14,10 +14,14 @@ public sealed class WaylandEnvironmentConfiguratorTests
 
         var overrides = configurator.BuildOverrides();
 
-        Assert.Equal("/tmp/1000-runtime-dir", overrides["XDG_RUNTIME_DIR"]);
-        Assert.Equal("wayland-0", overrides["WAYLAND_DISPLAY"]);
-        Assert.Equal("wayland", overrides["QT_QPA_PLATFORM"]);
-        Assert.Equal("wayland", overrides["SDL_VIDEODRIVER"]);
+        Assert.Equal("/tmp/1000-runtime-dir", overrides.VariablesToSet["XDG_RUNTIME_DIR"]);
+        Assert.Equal("wayland-0", overrides.VariablesToSet["WAYLAND_DISPLAY"]);
+        Assert.Equal("wayland", overrides.VariablesToSet["QT_QPA_PLATFORM"]);
+        Assert.Equal("wayland", overrides.VariablesToSet["SDL_VIDEODRIVER"]);
+        Assert.Equal("wayland", overrides.VariablesToSet["GLFW_PLATFORM"]);
+        Assert.Equal("wayland", overrides.VariablesToSet["XDG_SESSION_TYPE"]);
+        Assert.Equal("1", overrides.VariablesToSet["GLFW_USE_WAYLAND"]);
+        Assert.DoesNotContain("DISPLAY", overrides.VariablesToUnset);
     }
 
     [Fact]
@@ -30,16 +34,54 @@ public sealed class WaylandEnvironmentConfiguratorTests
                 { "XDG_RUNTIME_DIR", "/custom/runtime" },
                 { "WAYLAND_DISPLAY", "wayland-custom" },
                 { "QT_QPA_PLATFORM", "wayland-egl" },
-                { "SDL_VIDEODRIVER", "x11" }
+                { "SDL_VIDEODRIVER", "x11" },
+                { "GLFW_PLATFORM", "wayland" },
+                { "XDG_SESSION_TYPE", "wayland" },
+                { "GLFW_USE_WAYLAND", "1" }
             });
         var configurator = new WaylandEnvironmentConfigurator(runtime);
 
         var overrides = configurator.BuildOverrides();
 
-        Assert.False(overrides.ContainsKey("XDG_RUNTIME_DIR"));
-        Assert.False(overrides.ContainsKey("WAYLAND_DISPLAY"));
-        Assert.False(overrides.ContainsKey("QT_QPA_PLATFORM"));
-        Assert.False(overrides.ContainsKey("SDL_VIDEODRIVER"));
+        Assert.False(overrides.VariablesToSet.ContainsKey("XDG_RUNTIME_DIR"));
+        Assert.False(overrides.VariablesToSet.ContainsKey("WAYLAND_DISPLAY"));
+        Assert.False(overrides.VariablesToSet.ContainsKey("QT_QPA_PLATFORM"));
+        Assert.False(overrides.VariablesToSet.ContainsKey("SDL_VIDEODRIVER"));
+        Assert.False(overrides.VariablesToSet.ContainsKey("GLFW_PLATFORM"));
+        Assert.False(overrides.VariablesToSet.ContainsKey("XDG_SESSION_TYPE"));
+        Assert.False(overrides.VariablesToSet.ContainsKey("GLFW_USE_WAYLAND"));
+    }
+
+    [Fact]
+    public void BuildOverrides_RemovesDisplayVariable_WhenPresent()
+    {
+        var runtime = new TestRuntimeEnvironment(
+            Architecture.X64,
+            new Dictionary<string, string?>
+            {
+                ["DISPLAY"] = ":0"
+            });
+        var configurator = new WaylandEnvironmentConfigurator(runtime);
+
+        var overrides = configurator.BuildOverrides();
+
+        Assert.Contains("DISPLAY", overrides.VariablesToUnset);
+    }
+
+    [Fact]
+    public void BuildOverrides_DoesNotRemoveDisplay_WhenUnsetOrEmpty()
+    {
+        var runtime = new TestRuntimeEnvironment(
+            Architecture.X64,
+            new Dictionary<string, string?>
+            {
+                ["DISPLAY"] = ""
+            });
+        var configurator = new WaylandEnvironmentConfigurator(runtime);
+
+        var overrides = configurator.BuildOverrides();
+
+        Assert.DoesNotContain("DISPLAY", overrides.VariablesToUnset);
     }
 
     private sealed class TestRuntimeEnvironment : IRuntimeEnvironment

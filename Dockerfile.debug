@@ -50,7 +50,7 @@ RUN apt-get -q -y update && \
     openssh-server \
     rsync \
     libegl1 \
-    libglfw3 \
+    libglfw3-wayland \
     libgles2 \
     libgbm1 \
     libdrm2 \

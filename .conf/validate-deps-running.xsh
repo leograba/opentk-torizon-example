@@ -17,7 +17,11 @@ $RAISE_SUBPROC_ERROR = False
 
 import os
 from xonsh.procs.pipelines import CommandPipeline
-from torizon_templates_utils.network import is_in_gitlab_ci_container
+try:
+    from torizon_templates_utils.network import is_in_gitlab_ci_container
+except ImportError:
+    def is_in_gitlab_ci_container():
+        return False
 from torizon_templates_utils.errors import Error,Error_Out
 from torizon_templates_utils.colors import Color,BgColor,print
 

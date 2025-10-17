@@ -12,6 +12,10 @@ public sealed class OpenTkAppHost
     private readonly IRuntimeEnvironment _runtime;
     private readonly GraphicsBackendSelector _selector;
 
+    // GLFW init hint constant values sourced from glfw3.h
+    private const int GlfwPlatformHint = 0x0005000C;
+    private const int GlfwPlatformWayland = 0x00060003;
+
     public OpenTkAppHost(IRuntimeEnvironment runtime)
     {
         _runtime = runtime;
@@ -20,6 +24,11 @@ public sealed class OpenTkAppHost
 
     public void Run(CancellationToken cancellationToken)
     {
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+        {
+            GlfwNative.SetPlatformHint(GlfwPlatformHint, GlfwPlatformWayland);
+        }
+
         var selection = _selector.Select();
         var backend = CreateBackend(selection.Api);
 

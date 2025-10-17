@@ -1,24 +1,31 @@
 services:
   weston:
-    build:
-      context: .
-      dockerfile: Dockerfile.weston
-      args:
-        IMAGE_ARCH: ${IMAGE_ARCH:-amd64}
-        BASE_VERSION: ${BASE_VERSION:-4}
-        WESTON_REPOSITORY: ${WESTON_REPOSITORY:-torizon/weston}
-    image: ${LOCAL_REGISTRY:-localhost}:5002/opentk-weston:${TAG}
+    image: torizon/weston${GPU}:4
+    network_mode: host
+    privileged: true
     environment:
-      - XDG_RUNTIME_DIR=/tmp/1000-runtime-dir
-      - WAYLAND_DISPLAY=wayland-0
       - ACCEPT_FSL_EULA=1
-      - WESTON_BACKEND=${WESTON_BACKEND:-headless-backend.so}
-      - WESTON_IDLE_TIME=${WESTON_IDLE_TIME:-0}
-      - WESTON_CONFIG_FILE=${WESTON_CONFIG_FILE:-/etc/xdg/weston/opentk-headless.ini}
-    devices:
-      - /dev/dri:/dev/dri
     volumes:
-      - wayland-runtime:/tmp
+      - type: bind
+        source: /tmp
+        target: /tmp
+      - type: bind
+        source: /dev
+        target: /dev
+      - type: bind
+        source: /run/udev
+        target: /run/udev
+      - type: bind
+        source: /run/user
+        target: /run/user
+    cap_add:
+      - CAP_SYS_TTY_CONFIG
+    device_cgroup_rules:
+      - "c 4:* rmw"
+      - "c 13:* rmw"
+      - "c 199:* rmw"
+      - "c 226:* rmw"
+      - "c 253:* rmw"
     profiles:
       - debug
       - release
@@ -38,17 +45,28 @@ services:
       - WAYLAND_DISPLAY=wayland-0
       - QT_QPA_PLATFORM=wayland
       - SDL_VIDEODRIVER=wayland
-    devices:
-      - /dev/dri:/dev/dri
+      - GLFW_PLATFORM=wayland
+      - XDG_SESSION_TYPE=wayland
+      - GLFW_USE_WAYLAND=1
     volumes:
-      - wayland-runtime:/tmp
+      - type: bind
+        source: /tmp
+        target: /tmp
+      - type: bind
+        source: /dev
+        target: /dev
+    device_cgroup_rules:
+      - "c 4:* rmw"
+      - "c 13:* rmw"
+      - "c 199:* rmw"
+      - "c 226:* rmw"
     depends_on:
       - weston
     ports:
       - ${DEBUG_SSH_PORT}:${DEBUG_SSH_PORT}
     profiles:
       - debug
-      
+
   opentk-app:
     build:
       context: .
@@ -62,14 +80,22 @@ services:
       - WAYLAND_DISPLAY=wayland-0
       - QT_QPA_PLATFORM=wayland
       - SDL_VIDEODRIVER=wayland
-    devices:
-      - /dev/dri:/dev/dri
+      - GLFW_PLATFORM=wayland
+      - XDG_SESSION_TYPE=wayland
+      - GLFW_USE_WAYLAND=1
     volumes:
-      - wayland-runtime:/tmp
+      - type: bind
+        source: /tmp
+        target: /tmp
+      - type: bind
+        source: /dev
+        target: /dev
+    device_cgroup_rules:
+      - "c 4:* rmw"
+      - "c 13:* rmw"
+      - "c 199:* rmw"
+      - "c 226:* rmw"
     depends_on:
       - weston
     profiles:
       - release
-
-volumes:
-  wayland-runtime:

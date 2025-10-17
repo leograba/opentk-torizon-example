@@ -56,7 +56,7 @@ ARG APP_ROOT
 
 RUN apt-get -y update && apt-get install -y --no-install-recommends \
     libegl1 \
-    libglfw3 \
+    libglfw3-wayland \
     libgles2 \
     libgbm1 \
     libdrm2 \
@@ -80,7 +80,10 @@ RUN apt-get -y update && apt-get install -y --no-install-recommends \
 # configuration defined in settings.json
 COPY --from=build ${APP_ROOT}/bin/Release/net8.0/linux-${IMAGE_ARCH}/publish ${APP_ROOT}
 
+RUN chown -R torizon:torizon ${APP_ROOT}
+
 # "cd" (enter) into the APP_ROOT directory
+USER torizon
 WORKDIR ${APP_ROOT}
 
 # Command executed in runtime when the container starts

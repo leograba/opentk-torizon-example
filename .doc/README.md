@@ -17,7 +17,7 @@ The source code of the template is inspired by the one created following the [in
 
 ## Wayland/Weston Companion Container
 
-This template ships with a dedicated `weston` service in the `docker-compose.yml` file. The .NET container connects to the compositor through a shared `/tmp` volume that carries the Wayland socket (`wayland-0`). The default image is built from the official `torizon/weston` repository and works on the QEMU x86_64 target used during development. When targeting NXP i.MX platforms, set the `WESTON_REPOSITORY` environment variable to `torizon/weston-vivante` before building or running the stack so the correct hardware-accelerated compositor image is used.
+This template ships with a dedicated `weston` service in the `docker-compose.yml` file. The .NET container connects to the compositor by bind-mounting the device `/tmp` and `/dev` directories so it can share the Wayland socket (`wayland-0`) and GPU nodes. The service directly uses the official `torizon/weston${GPU}:4` image and runs in `network_mode: host` with the same privileges described in the upstream Torizon templates. When targeting NXP i.MX platforms, set `GPU` to the expected suffix (for example `${GPU}=-vivante`) before running the stack so the correct hardware-accelerated compositor image is used.
 
 The services expect the following environment variables, which are applied automatically by `Program.cs`:
 
@@ -25,17 +25,7 @@ The services expect the following environment variables, which are applied autom
 | --- | --- |
 | `XDG_RUNTIME_DIR` | Location of the shared Wayland runtime directory (defaults to `/tmp/1000-runtime-dir`). |
 | `WAYLAND_DISPLAY` | Wayland socket name; matches the Weston configuration (`wayland-0`). |
-| `QT_QPA_PLATFORM`, `SDL_VIDEODRIVER` | Force toolkits to use the Wayland backend. |
+| `QT_QPA_PLATFORM`, `SDL_VIDEODRIVER`, `GLFW_PLATFORM` | Force toolkits and GLFW to use the Wayland backend. |
+| `GLFW_USE_WAYLAND` | Enables the GLFW Wayland code path even when X11 headers are present. |
 
-The Weston container defaults to a headless configuration stored at `/etc/xdg/weston/opentk-headless.ini`. This keeps the QEMU target happy and satisfies the upstream health-check. When targeting real hardware, set the following environment variables before running the compose stack:
-
-```
-WESTON_BACKEND=drm-backend.so
-WESTON_CONFIG_FILE=/etc/xdg/weston/weston.ini
-WESTON_EXTRA_ARGS="--tty=1"
-XDG_RUNTIME_DIR=/tmp
-```
-
-Also switch the base image to `torizon/weston-vivante` by exporting `WESTON_REPOSITORY=torizon/weston-vivante` and adjust `IMAGE_ARCH` to `arm64`. This mirrors the i.MX8 deployment path while leaving the headless defaults available for x86-based QEMU testing.
-
-For GPU access the containers mount `/dev/dri`. Adjust the compose file if your target board requires additional device nodes.
+For GPU access the containers bind-mount `/dev`. Adjust the compose file if your target board requires additional device nodes.
