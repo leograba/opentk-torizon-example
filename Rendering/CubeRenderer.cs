@@ -108,10 +108,10 @@ internal sealed class CubeRenderer : IDisposable
         var faces = new[]
         {
             (Path: torizonPath, Background: torizonBlue),   // Front
-            (Path: toradexPath, Background: toradexBlue),   // Back
-            (Path: toradexPath, Background: toradexBlue),   // Left
-            (Path: torizonPath, Background: torizonBlue),   // Right
-            (Path: torizonPath, Background: torizonBlue),   // Top
+            (Path: torizonPath, Background: torizonBlue),   // Back
+            (Path: torizonPath, Background: torizonBlue),   // Left
+            (Path: toradexPath, Background: toradexBlue),   // Right
+            (Path: toradexPath, Background: toradexBlue),   // Top
             (Path: toradexPath, Background: toradexBlue)    // Bottom
         };
 
