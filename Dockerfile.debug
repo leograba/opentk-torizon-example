@@ -5,6 +5,11 @@
 ARG IMAGE_ARCH=
 
 ##
+# vsdebugger container base version
+##
+ARG DEBUGGER_BASE_VERSION=4
+
+##
 # Base container version
 ##
 ARG BASE_VERSION=4
@@ -27,10 +32,15 @@ ARG SSHUSERNAME=
 
 # BUILD ------------------------------------------------------------------------
 ##
+# Get vsdebugger
+##
+FROM --platform=linux/${IMAGE_ARCH} \
+    torizon/dotnet8-debug:${DEBUGGER_BASE_VERSION} AS debugger
+##
 # Deploy Step .NET
 ##
 FROM --platform=linux/${IMAGE_ARCH} \
-    torizon/dotnet8${GPU}:${BASE_VERSION} AS debug
+    torizon/dotnet8-wayland${GPU}:${BASE_VERSION} AS debug
 
 ARG IMAGE_ARCH
 ARG APP_ROOT
@@ -38,11 +48,28 @@ ARG DEBUG_SSH_PORT
 ARG SSHUSERNAME
 ARG GPU
 
+# Copy vsdebugger
+COPY --from=debugger /vsdbg /vsdbg
+
 # SSH for remote debug
 EXPOSE ${DEBUG_SSH_PORT}
 
 # Make sure we don't get notifications we can't answer during building.
 ENV DEBIAN_FRONTEND="noninteractive"
+
+# for vivante GPU we need some "special" sauce
+RUN apt-get -q -y update && \
+        if [ "${GPU}" = "-vivante" ] || [ "${GPU}" = "-imx8" ]; then \
+            apt-get -q -y install \
+            imx-gpu-viv-wayland-dev \
+            libgles-dev \
+        ; else \
+            apt-get -q -y install \
+            libgl1 \
+        ; fi \
+    && \
+    apt-get clean && apt-get autoremove && \
+    rm -rf /var/lib/apt/lists/*
 
 # your regular RUN statements here
 # Install required packages
@@ -51,13 +78,7 @@ RUN apt-get -q -y update && \
     openssl \
     openssh-server \
     rsync \
-    libegl1 \
     libglfw3-wayland \
-    libgles2 \
-    libgbm1 \
-    libdrm2 \
-    libwayland-client0 \
-    libwayland-egl1 \
     libxkbcommon0 \
     libxi6 \
     libxinerama1 \

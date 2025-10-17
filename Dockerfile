@@ -13,7 +13,12 @@ ARG BASE_VERSION=4
 # Directory of the application inside container
 ##
 ARG APP_ROOT=
+
+##
+# Board GPU vendor prefix
+##
 ARG GPU=
+
 # ARGUMENTS --------------------------------------------------------------------
 
 
@@ -56,14 +61,22 @@ ARG IMAGE_ARCH
 ARG APP_ROOT
 ARG GPU
 
+# for vivante GPU we need some "special" sauce
+RUN apt-get -q -y update && \
+        if [ "${GPU}" = "-vivante" ] || [ "${GPU}" = "-imx8" ]; then \
+            apt-get -q -y install \
+            imx-gpu-viv-wayland-dev \
+            libgles-dev \
+        ; else \
+            apt-get -q -y install \
+            libgl1 \
+        ; fi \
+    && \
+    apt-get clean && apt-get autoremove && \
+    rm -rf /var/lib/apt/lists/*
+
 RUN apt-get -y update && apt-get install -y --no-install-recommends \
-    libegl1 \
     libglfw3-wayland \
-    libgles2 \
-    libgbm1 \
-    libdrm2 \
-    libwayland-client0 \
-    libwayland-egl1 \
     libxkbcommon0 \
     libxi6 \
     libxinerama1 \
