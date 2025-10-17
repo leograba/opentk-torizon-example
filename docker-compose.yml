@@ -44,7 +44,6 @@ services:
       - XDG_RUNTIME_DIR=/tmp/1000-runtime-dir
       - WAYLAND_DISPLAY=wayland-0
       - GLFW_PLATFORM=wayland
-      - XDG_SESSION_TYPE=wayland
       - GLFW_USE_WAYLAND=1
     volumes:
       - type: bind
@@ -77,7 +76,6 @@ services:
       - XDG_RUNTIME_DIR=/tmp/1000-runtime-dir
       - WAYLAND_DISPLAY=wayland-0
       - GLFW_PLATFORM=wayland
-      - XDG_SESSION_TYPE=wayland
       - GLFW_USE_WAYLAND=1
     volumes:
       - type: bind
