@@ -89,7 +89,7 @@ internal sealed class FpsOverlay : IDisposable
         var canvas = surface.Canvas;
         canvas.Clear(BackgroundColor);
 
-        using var typeface = SKTypeface.FromFamilyName(null, SKFontStyle.Bold);
+        using var typeface = SkiaFontHelper.CreateTypeface();
         using var font = new SKFont(typeface, 36f) { Edging = SKFontEdging.Antialias };
         using var textPaint = new SKPaint
         {
