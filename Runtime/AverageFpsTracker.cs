@@ -1,3 +1,5 @@
+using System;
+
 namespace OpentkApp.Runtime;
 
 public sealed class AverageFpsTracker

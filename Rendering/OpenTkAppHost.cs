@@ -125,6 +125,7 @@ public sealed class OpenTkAppHost
         private CubeRenderer? _renderer;
         private readonly bool _showFps;
         private readonly FpsCounter _fpsCounter = new();
+        private readonly AverageFpsTracker _fpsLogTracker = new(TimeSpan.FromSeconds(30));
         private FpsOverlay? _fpsOverlay;
         private Vector2 _angularVelocity;
         private float _rotationX;
@@ -197,6 +198,12 @@ public sealed class OpenTkAppHost
                 if (_fpsCounter.Update(args.Time))
                 {
                     _fpsOverlay?.Update(_fpsCounter.LastFps);
+                }
+
+                if (_fpsLogTracker.AddFrame(args.Time, out var averageFps))
+                {
+                    var roundedAverage = (int)Math.Round(averageFps, MidpointRounding.AwayFromZero);
+                    AppLogger.Info("FPS", $"Average (30s): {roundedAverage}");
                 }
 
                 _fpsOverlay?.Render();
