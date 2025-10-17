@@ -12,9 +12,8 @@ public sealed class OpenTkAppHost
     private readonly IRuntimeEnvironment _runtime;
     private readonly GraphicsBackendSelector _selector;
 
-    // GLFW init hint constant values sourced from glfw3.h
-    private const int GlfwPlatformHint = 0x0005000C;
-    private const int GlfwPlatformWayland = 0x00060003;
+    private static readonly GLFWCallbacks.ErrorCallback WaylandAwareErrorCallback = HandleGlfwError;
+    private static bool _glfwErrorCallbackConfigured;
 
     public OpenTkAppHost(IRuntimeEnvironment runtime)
     {
@@ -24,15 +23,12 @@ public sealed class OpenTkAppHost
 
     public void Run(CancellationToken cancellationToken)
     {
-        if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
-        {
-            GlfwNative.SetPlatformHint(GlfwPlatformHint, GlfwPlatformWayland);
-        }
+        ConfigureGlfwErrorHandling();
 
         var selection = _selector.Select();
         var backend = CreateBackend(selection.Api);
 
-        var nativeSettings = BuildNativeWindowSettings(selection);
+        var nativeSettings = BuildNativeWindowSettings(selection, IsWaylandSession());
 
         Console.WriteLine(
             $"[OpenTK] Backend: {selection.Api} - Version {selection.Version}");
@@ -62,7 +58,23 @@ public sealed class OpenTkAppHost
         };
     }
 
-    private static NativeWindowSettings BuildNativeWindowSettings(GraphicsBackendSelection selection)
+    private static void ConfigureGlfwErrorHandling()
+    {
+        if (!RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
+        {
+            return;
+        }
+
+        if (_glfwErrorCallbackConfigured)
+        {
+            return;
+        }
+
+        GLFWProvider.SetErrorCallback(WaylandAwareErrorCallback);
+        _glfwErrorCallbackConfigured = true;
+    }
+
+    internal static NativeWindowSettings BuildNativeWindowSettings(GraphicsBackendSelection selection, bool isWaylandSession)
     {
         var nativeSettings = new NativeWindowSettings
         {
@@ -70,7 +82,7 @@ public sealed class OpenTkAppHost
             Title = "OpenTK on Torizon",
             Flags = ContextFlags.ForwardCompatible,
             StartVisible = true,
-            StartFocused = true,
+            StartFocused = ShouldStartFocused(isWaylandSession),
             WindowBorder = WindowBorder.Fixed
         };
 
@@ -91,6 +103,52 @@ public sealed class OpenTkAppHost
         nativeSettings.APIVersion = selection.Version;
 
         return nativeSettings;
+    }
+
+    internal static bool ShouldStartFocused(bool isWaylandSession)
+    {
+        return !isWaylandSession;
+    }
+
+    private bool IsWaylandSession()
+    {
+        static bool Matches(string? value, string expected) =>
+            !string.IsNullOrWhiteSpace(value) &&
+            value.Trim().Equals(expected, StringComparison.OrdinalIgnoreCase);
+
+        if (Matches(_runtime.GetEnvironmentVariable("XDG_SESSION_TYPE"), "wayland"))
+        {
+            return true;
+        }
+
+        if (!string.IsNullOrWhiteSpace(_runtime.GetEnvironmentVariable("WAYLAND_DISPLAY")))
+        {
+            return true;
+        }
+
+        if (Matches(_runtime.GetEnvironmentVariable("GLFW_PLATFORM"), "wayland"))
+        {
+            return true;
+        }
+
+        return false;
+    }
+
+    private static void HandleGlfwError(ErrorCode errorCode, string description)
+    {
+        if (!string.IsNullOrWhiteSpace(description) &&
+            description.Contains("Wayland", StringComparison.OrdinalIgnoreCase))
+        {
+            if (description.Contains("Window position retrieval not supported", StringComparison.OrdinalIgnoreCase) ||
+                description.Contains("Focusing a window requires user interaction", StringComparison.OrdinalIgnoreCase) ||
+                description.Contains("Standard cursor shape unavailable", StringComparison.OrdinalIgnoreCase))
+            {
+                Console.WriteLine($"[GLFW] {description} (ignored)");
+                return;
+            }
+        }
+
+        throw new GLFWException(description, errorCode);
     }
 
     private sealed class DemoWindow : GameWindow
@@ -135,7 +193,7 @@ public sealed class OpenTkAppHost
         {
             base.OnUpdateFrame(args);
 
-            if (KeyboardState.IsAnyKeyDown)
+            if (KeyboardState.IsKeyPressed(Keys.Escape))
             {
                 Close();
             }

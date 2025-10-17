@@ -19,7 +19,14 @@ public sealed class GraphicsBackendSelector
         var forcedBackend = ParseForcedBackend(
             _runtime.GetEnvironmentVariable(RuntimeEnvironmentVariableNames.ForceBackend));
 
-        var api = forcedBackend ?? InferDefaultBackend(_runtime.Architecture);
+        var defaultBackend = InferDefaultBackend(_runtime.Architecture);
+
+        if (!forcedBackend.HasValue)
+        {
+            defaultBackend = AdjustBackendForEnvironment(defaultBackend);
+        }
+
+        var api = forcedBackend ?? defaultBackend;
 
         var versionOverride = ParseVersionOverride(
             _runtime.GetEnvironmentVariable(RuntimeEnvironmentVariableNames.ForceVersion));
@@ -85,5 +92,39 @@ public sealed class GraphicsBackendSelector
             GraphicsApiKind.OpenGles => DefaultOpenGlesVersion,
             _ => throw new ArgumentOutOfRangeException(nameof(api), api, null)
         };
+    }
+
+    private GraphicsApiKind AdjustBackendForEnvironment(GraphicsApiKind backend)
+    {
+        if (backend == GraphicsApiKind.OpenGl && IsWaylandSession())
+        {
+            return GraphicsApiKind.OpenGles;
+        }
+
+        return backend;
+    }
+
+    private bool IsWaylandSession()
+    {
+        static bool Matches(string? value, string expected) =>
+            !string.IsNullOrWhiteSpace(value) &&
+            value.Trim().Equals(expected, StringComparison.OrdinalIgnoreCase);
+
+        if (Matches(_runtime.GetEnvironmentVariable("XDG_SESSION_TYPE"), "wayland"))
+        {
+            return true;
+        }
+
+        if (!string.IsNullOrWhiteSpace(_runtime.GetEnvironmentVariable("WAYLAND_DISPLAY")))
+        {
+            return true;
+        }
+
+        if (Matches(_runtime.GetEnvironmentVariable("GLFW_PLATFORM"), "wayland"))
+        {
+            return true;
+        }
+
+        return false;
     }
 }

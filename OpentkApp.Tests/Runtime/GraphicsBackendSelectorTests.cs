@@ -37,6 +37,24 @@ public sealed class GraphicsBackendSelectorTests
     }
 
     [Fact]
+    public void Select_ReturnsGles_ForWaylandSession_OnX64()
+    {
+        var runtime = new TestRuntimeEnvironment(
+            Architecture.X64,
+            new Dictionary<string, string?>
+            {
+                { "XDG_SESSION_TYPE", "wayland" },
+                { "WAYLAND_DISPLAY", "wayland-0" }
+            });
+        var selector = new GraphicsBackendSelector(runtime);
+
+        var result = selector.Select();
+
+        Assert.Equal(GraphicsApiKind.OpenGles, result.Api);
+        Assert.Equal(new Version(3, 1), result.Version);
+    }
+
+    [Fact]
     public void Select_AllowsForceBackend_ToGles()
     {
         var runtime = new TestRuntimeEnvironment(
