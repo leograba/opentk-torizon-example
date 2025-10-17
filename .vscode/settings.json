@@ -5,11 +5,11 @@
     "torizon_debug_port3": "",
     "torizon_psswd": "1",
     "torizon_login": "torizon",
-    "torizon_ip": "192.168.122.221",
+    "torizon_ip": "10.22.1.132",
     "torizon_ssh_port": "22",
     "host_ip": "10.0.0.30",
-    "torizon_gpu": "",
-    "torizon_arch": "x86_64",
+    "torizon_gpu": "-imx8",
+    "torizon_arch": "arm64",
     "wait_sync": 2,
     "torizon_run_as": "torizon",
     "torizon_app_root": "/home/torizon/app",
@@ -20,13 +20,13 @@
     "torizon.restartDocker": false,
     "terminal.integrated.defaultProfile.linux": "bash",
     "containers.environment": {
-        "DOCKER_HOST": "tcp://192.168.122.221:2375",
+        "DOCKER_HOST": "tcp://10.22.1.132:2375",
         "DEBUG_SSH_PORT": "2223",
         "DEBUG_PORT1": "",
         "DEBUG_PORT2": "",
         "DEBUG_PORT3": "",
-        "IMAGE_ARCH": "amd64",
+        "IMAGE_ARCH": "arm64",
         "BASE_VERSION": "4",
-        "WESTON_REPOSITORY": "torizon/weston"
+        "WESTON_REPOSITORY": "torizon/weston-imx8"
     }
 }

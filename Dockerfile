@@ -13,6 +13,7 @@ ARG BASE_VERSION=4
 # Directory of the application inside container
 ##
 ARG APP_ROOT=
+ARG GPU=
 # ARGUMENTS --------------------------------------------------------------------
 
 
@@ -49,10 +50,11 @@ RUN dotnet restore OpentkApp.csproj && \
 
 # DEPLOY -----------------------------------------------------------------------
 FROM --platform=linux/${IMAGE_ARCH} \
-    torizon/dotnet8:${BASE_VERSION} AS deploy
+    torizon/dotnet8-wayland${GPU}:${BASE_VERSION} AS deploy
 
 ARG IMAGE_ARCH
 ARG APP_ROOT
+ARG GPU
 
 RUN apt-get -y update && apt-get install -y --no-install-recommends \
     libegl1 \

@@ -13,6 +13,7 @@ ARG BASE_VERSION=4
 # Directory of the application inside container
 ##
 ARG APP_ROOT=
+ARG GPU=
 
 ##
 # Debug port
@@ -29,12 +30,13 @@ ARG SSHUSERNAME=
 # Deploy Step .NET
 ##
 FROM --platform=linux/${IMAGE_ARCH} \
-    torizon/dotnet8-debug:${BASE_VERSION} AS debug
+    torizon/dotnet8${GPU}:${BASE_VERSION} AS debug
 
 ARG IMAGE_ARCH
 ARG APP_ROOT
 ARG DEBUG_SSH_PORT
 ARG SSHUSERNAME
+ARG GPU
 
 # SSH for remote debug
 EXPOSE ${DEBUG_SSH_PORT}
