@@ -26,25 +26,25 @@ public sealed class OpenTkAppHost
 
         var gameWindowSettings = GameWindowSettings.Default;
 
-        using var window = new DemoWindow(gameWindowSettings, nativeSettings, backend.Invoker, backend.LoadBindings);
+        using var window = new DemoWindow(gameWindowSettings, nativeSettings, backend.ClearColor, backend.Clear, backend.LoadBindings);
 
         using var registration = cancellationToken.Register(window.Close);
 
         window.Run();
     }
 
-    private static (IGlInvoker Invoker, Action LoadBindings) CreateBackend(GraphicsApiKind api)
+    private static (Action<float, float, float, float> ClearColor, Action Clear, Action LoadBindings) CreateBackend(GraphicsApiKind api)
     {
         return api switch
         {
-            GraphicsApiKind.OpenGl => (new DesktopGlInvoker(), () =>
-            {
-                OpenTK.Graphics.OpenGL4.GL.LoadBindings(new GLFWBindingsContext());
-            }),
-            GraphicsApiKind.OpenGles => (new EmbeddedGlInvoker(), () =>
-            {
-                OpenTK.Graphics.ES30.GL.LoadBindings(new GLFWBindingsContext());
-            }),
+            GraphicsApiKind.OpenGl => (
+                OpenTK.Graphics.OpenGL4.GL.ClearColor,
+                () => OpenTK.Graphics.OpenGL4.GL.Clear(OpenTK.Graphics.OpenGL4.ClearBufferMask.ColorBufferBit),
+                () => OpenTK.Graphics.OpenGL4.GL.LoadBindings(new GLFWBindingsContext())),
+            GraphicsApiKind.OpenGles => (
+                OpenTK.Graphics.ES30.GL.ClearColor,
+                () => OpenTK.Graphics.ES30.GL.Clear(OpenTK.Graphics.ES30.ClearBufferMask.ColorBufferBit),
+                () => OpenTK.Graphics.ES30.GL.LoadBindings(new GLFWBindingsContext())),
             _ => throw new ArgumentOutOfRangeException(nameof(api), api, null)
         };
     }
@@ -132,17 +132,20 @@ public sealed class OpenTkAppHost
     private sealed class DemoWindow : GameWindow
     {
         private readonly Action _loadBindings;
-        private readonly IGlInvoker _gl;
+        private readonly Action<float, float, float, float> _clearColor;
+        private readonly Action _clear;
         private double _elapsedSeconds;
 
         public DemoWindow(
             GameWindowSettings gameWindowSettings,
             NativeWindowSettings nativeWindowSettings,
-            IGlInvoker gl,
+            Action<float, float, float, float> clearColor,
+            Action clear,
             Action loadBindings)
             : base(gameWindowSettings, nativeWindowSettings)
         {
-            _gl = gl;
+            _clearColor = clearColor;
+            _clear = clear;
             _loadBindings = loadBindings;
         }
 
@@ -162,8 +165,8 @@ public sealed class OpenTkAppHost
             var green = (float)((Math.Sin(_elapsedSeconds + 2.0) + 1.0) * 0.5);
             var blue = (float)((Math.Sin(_elapsedSeconds + 4.0) + 1.0) * 0.5);
 
-            _gl.ClearColor(red, green, blue, 1.0f);
-            _gl.Clear();
+            _clearColor(red, green, blue, 1.0f);
+            _clear();
             SwapBuffers();
         }
 
