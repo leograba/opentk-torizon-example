@@ -1,5 +1,40 @@
-bin
-obj
+# Build outputs
+bin/
+obj/
+**/bin/
+**/obj/
+/TestResults/
+**/TestResults/
+/artifacts/
+
+# IDE and tooling cruft
+.vs/
+*.user
+*.userosscache
+*.suo
+*.sln.docstates
+*.userprefs
+.idea/
+.vscode/*.log
+
+# Coverage and diagnostic data
+*.coverage
+*.coveragexml
+*.psess
+*.vsp
+*.vspx
+*.nupkg
+*.snupkg
+*.pidb
+*.svclog
+
+# Temporary files
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
+tmp/
+.conf/tmp/
 
 credentials.zip
 *.lock.yml
