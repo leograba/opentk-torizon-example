@@ -67,6 +67,8 @@ RUN apt-get -y update && apt-get install -y --no-install-recommends \
     libxinerama1 \
     libxcursor1 \
     libinput10 \
+    libfontconfig1 \
+    fonts-dejavu-core \
     mesa-utils \
     # ADD YOUR PACKAGES HERE
 # DO NOT REMOVE THIS LABEL: this is used for VS Code automation

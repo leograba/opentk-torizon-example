@@ -61,6 +61,8 @@ RUN apt-get -q -y update && \
     libxinerama1 \
     libxcursor1 \
     libinput10 \
+    libfontconfig1 \
+    fonts-dejavu-core \
     mesa-utils \
     file && \
     apt-get clean && apt-get autoremove && \
